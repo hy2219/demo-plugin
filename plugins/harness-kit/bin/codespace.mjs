@@ -22,7 +22,7 @@ The relay, the same on every OS (gh: the one the session hook names, with GH_TOK
 the session token cannot use Codespaces, and an answer "not accessible by integration" or "cannot create codespaces" means gh ran with it
 or is not signed in as the requester: bash <plugin>/skills/harness-loop/plugin.sh sign-in starts that; every ssh and cp takes "-- -o IdentityAgent=none" so a password-manager ssh agent never blocks it):
   find         gh codespace list -R <owner/repo>                     the one whose display name is harness
-  create       gh codespace create -R <owner/repo> -b <branch> -m standardLinux32gb --display-name harness --idle-timeout 240m
+  create       gh codespace create -R <owner/repo> -b <branch> -m premiumLinux --display-name harness --idle-timeout 240m
                without permission to ask, gh prints a URL instead: the Codespace asks to read the reference; give it to the requester to approve once, then create again
                first, so the Codespace starts with COPILOT_GITHUB_TOKEN (the value never shows):
                  gh api user/codespaces/secrets/COPILOT_GITHUB_TOKEN/repositories --jq ".repositories[].full_name"   lists <owner/repo>: done, ask nothing

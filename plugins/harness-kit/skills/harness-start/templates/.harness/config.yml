@@ -1,7 +1,7 @@
 # harness-kit per-repository configuration. The plugin's skills and agents read this file instead of
 # hard-coding commands or paths, so the same plugin drives any repository built from a harness reference.
 version: 1
-plugin: harness-kit@0.0.3
+plugin: harness-kit@0.0.4
 
 # Where agents look for few-shot examples. Always this reference codebase, never invented code.
 reference:

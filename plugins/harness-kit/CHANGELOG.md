@@ -2,6 +2,13 @@
 
 Every release lists **Migration** steps for repositories that already use the plugin (skill `harness-start`, Update).
 
+## 0.0.4 (2026-12-11)
+- **The Codespace is an 8-core machine** (`premiumLinux`, 32 GB): mutation testing, the full test suite and the browser check take less of each slice.
+
+### Migration
+1. Update the harness (skill `harness-start`, Update) and set `plugin: harness-kit@0.0.4`.
+2. If `.devcontainer/devcontainer.json` has `hostRequirements`, set `"cpus": 8, "memory": "32gb"`.
+
 ## 0.0.3 (2026-12-10)
 - **A run is everything in its session.** `stop` ends every process the run started, so no agent lives on after it, and `run`, `answer` and `resume` refuse while any of them is still there.
 - **`status` shows the run's last activity**, sub-agents included (`run: going, last activity <n>s ago`), and calls a run stuck only after 15 minutes without any; `wait` keeps waiting while it is going.
