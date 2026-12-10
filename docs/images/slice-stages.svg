@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 600" width="680" height="600" role="img" aria-label="슬라이스 하나의 단계" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans KR','Malgun Gothic',sans-serif">
+<title>슬라이스 하나의 단계</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect x="240" y="30" width="200" height="56" rx="8" fill="#0b5345" stroke="#1e8e73"/><text x="340.0" y="54.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">1. 정렬</text><text x="340.0" y="73.0" text-anchor="middle" fill="#e6e6e6" font-size="12">계획과 테스트 목록 작성</text>
+<line x1="340" y1="86" x2="340" y2="128" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="30" y="130" width="620" height="120" rx="10" fill="none" stroke="#8b949e" stroke-dasharray="5 4"/><text x="46" y="154" fill="#8b949e" font-size="13">테스트 작업마다 반복 (사이클)</text>
+<rect x="46" y="172" width="138" height="56" rx="8" fill="#0b5345" stroke="#1e8e73"/><text x="115.0" y="196.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">2. 테스트</text><text x="115.0" y="215.0" text-anchor="middle" fill="#e6e6e6" font-size="12">실패 먼저 확인</text>
+<rect x="196" y="172" width="138" height="56" rx="8" fill="#0b5345" stroke="#1e8e73"/><text x="265.0" y="196.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">4. 구현</text><text x="265.0" y="215.0" text-anchor="middle" fill="#e6e6e6" font-size="12">통과시키기</text>
+<line x1="184" y1="200" x2="194" y2="200" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="346" y="172" width="138" height="56" rx="8" fill="#3b3486" stroke="#6f66c9"/><text x="415.0" y="196.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">5. 리뷰</text><text x="415.0" y="215.0" text-anchor="middle" fill="#e6e6e6" font-size="12">다른 모델이 검토</text>
+<line x1="334" y1="200" x2="344" y2="200" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="496" y="172" width="138" height="56" rx="8" fill="#0b5345" stroke="#1e8e73"/><text x="565.0" y="196.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">6-7. 정리</text><text x="565.0" y="215.0" text-anchor="middle" fill="#e6e6e6" font-size="12">지적이 있을 때만</text>
+<line x1="484" y1="200" x2="494" y2="200" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="340" y1="250" x2="340" y2="288" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="230" y="290" width="220" height="56" rx="8" fill="#0b5345" stroke="#1e8e73"/><text x="340.0" y="314.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">8. 전체 정리</text><text x="340.0" y="333.0" text-anchor="middle" fill="#e6e6e6" font-size="12">중복을 걷어 내고 mutation 1회</text>
+<line x1="340" y1="346" x2="340" y2="388" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="230" y="390" width="220" height="56" rx="8" fill="#0b5345" stroke="#1e8e73"/><text x="340.0" y="414.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">9. 인수 확인</text><text x="340.0" y="433.0" text-anchor="middle" fill="#e6e6e6" font-size="12">실제 앱에서 동작 확인</text>
+<line x1="340" y1="446" x2="340" y2="488" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="230" y="490" width="220" height="56" rx="8" fill="#3b3486" stroke="#6f66c9"/><text x="340.0" y="514.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">10. 문서와 전체 검사</text><text x="340.0" y="533.0" text-anchor="middle" fill="#e6e6e6" font-size="12">리뷰어 최종 확인</text>
+<rect x="40" y="500" width="14" height="14" rx="3" fill="#0b5345" stroke="#1e8e73"/><text x="64" y="512" fill="#8b949e" font-size="13">builder, spec-aligner</text>
+<rect x="40" y="526" width="14" height="14" rx="3" fill="#3b3486" stroke="#6f66c9"/><text x="64" y="538" fill="#8b949e" font-size="13">reviewer</text>
+</svg>

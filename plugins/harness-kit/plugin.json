@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "harness-kit",
+  "version": "0.0.1",
+  "description": "Plugin-first agent harness: start or adopt a repo from a pinned reference codebase that decides the stack, a spec-kit + slice-pipeline loop enforced by a state CLI, local mocks, UI catalog.",
+  "license": "MIT",
+  "keywords": ["harness", "spec-kit", "tdd", "slice-pipeline", "design-system"]
+}

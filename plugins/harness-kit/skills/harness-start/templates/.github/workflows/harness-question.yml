@@ -1,0 +1,23 @@
+# Tells the requester that a Codespace run stopped for their answer: the run posts its question on the pull request
+# and adds the harness:question label; this bot comment mentions them, so GitHub notifies them on the web and on mobile.
+# Written by harness-start on every install and update.
+name: Harness Question
+
+on:
+  pull_request:
+    types: [labeled]
+
+jobs:
+  notify:
+    if: github.event.label.name == 'harness:question'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - run: gh pr comment "$PR" --repo "$REPO" --body "@$AUTHOR the harness run is waiting for your answer. Read the question above and answer it here in a comment, or in the session that started the run."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}

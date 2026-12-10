@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "bash \"${PLUGIN_ROOT}/com.github.copilot/scripts/ensure-env.sh\"",
+        "powershell": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$env:PLUGIN_ROOT\\com.github.copilot\\scripts\\ensure-env.ps1\"",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

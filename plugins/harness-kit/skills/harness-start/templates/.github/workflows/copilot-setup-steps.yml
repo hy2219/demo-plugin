@@ -1,0 +1,39 @@
+# Copilot cloud agent sandbox. Versions come from .harness/toolchain.yml (the stack pack, when the reference has one); harness-start keeps them in step.
+# Every dependency step depends on repository state: it runs only when the files it needs exist, so the workflow is green
+# from the install commit on, before any package exists, and each step starts working once its package is added.
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml, .harness/toolchain.yml, .harness/bin/bootstrap-tools.sh]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml, .harness/toolchain.yml, .harness/bin/bootstrap-tools.sh]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Toolchain: versions from .harness/toolchain.yml, checksums verified, the same script agents run in their session (AGENTS.md §4)
+      - if: hashFiles('.harness/bin/bootstrap-tools.sh') != ''
+        run: bash .harness/bin/bootstrap-tools.sh --github
+        env: { HARNESS_TOOLS: /home/runner/harness-tools, GITHUB_TOKEN: "${{ github.token }}" }
+
+      # The default branch, so the slice guard tells the slices this branch adds from those already merged
+      - run: |
+          default="$(git ls-remote --symref origin HEAD | awk '/^ref:/ {sub("refs/heads/", "", $2); print $2}')"
+          git fetch --no-tags --depth=1 origin "$default:refs/remotes/origin/$default"
+          git remote set-head origin "$default"
+
+      # Reference codebase for few-shot examples (private repo: a read-only token as the Agents secret HARNESS_REFERENCE_TOKEN).
+      # Optional: a push or pull_request run gets no Agents secret, and builds and tests never need the reference.
+      - run: bash .harness/bin/fetch-reference.sh --optional
+        env: { HARNESS_REFERENCE_TOKEN: "${{ secrets.HARNESS_REFERENCE_TOKEN }}" }
+
+      # Dependencies and warm caches, each only once the files it needs exist (its own if:).
+      # capabilities.mjs apply appends the stack pack's setup_steps, then each chosen capability's.

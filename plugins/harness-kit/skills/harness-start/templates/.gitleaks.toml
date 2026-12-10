@@ -1,0 +1,14 @@
+title = "secret scan"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "literal-password-in-config"
+description = "Literal password in YAML/properties. Use ${ENV_VAR} and .env.template."
+regex = '''(?i)(password|secret|token)\s*[:=]\s*["']?[^\s"'${][^\s"']{5,}'''
+path = '''\.(ya?ml|properties)$'''
+
+[allowlist]
+# The stack pack adds its generated and dependency folders here (harness.manifest.yml → stack → gitleaks_allow).
+paths = ['''\.env\.template$''', '''/dist/''', '''test-results''', '''/reports/''', '''specs/[^/]+/\.slice-state\.json$''', '''\.scratch/interview\.md$''', '''\.scratch/[0-9]{3}-[^/]+/''']

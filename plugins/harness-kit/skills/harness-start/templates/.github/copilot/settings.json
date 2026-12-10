@@ -1,0 +1,20 @@
+{
+  "extraKnownMarketplaces": {
+    "demo-plugin": {
+      "source": {
+        "source": "github",
+        "repo": "hy2219/demo-plugin"
+      }
+    },
+    "understand-anything": {
+      "source": {
+        "source": "github",
+        "repo": "Egonex-AI/Understand-Anything"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "harness-kit@demo-plugin": true,
+    "understand-anything@understand-anything": true
+  }
+}

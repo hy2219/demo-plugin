@@ -1,0 +1,18 @@
+{
+  "implementation": [],
+  "no_comments": {
+    "paths": [],
+    "allow": []
+  },
+  "test_support": [],
+  "legacy": [],
+  "pyramid": {
+    "tests": [],
+    "test_case": {},
+    "e2e": [],
+    "integration": [],
+    "integration_markers": []
+  },
+  "language": {},
+  "capability_markers": {}
+}

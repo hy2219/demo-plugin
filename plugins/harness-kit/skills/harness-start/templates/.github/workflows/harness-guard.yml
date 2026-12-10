@@ -1,0 +1,20 @@
+# The proof behind the local hooks: a pull request passes only when its files and slice states keep the loop's rules.
+# Written by harness-start on every install and update; the repository's own CI runs its builds and tests.
+name: Harness Guard
+
+on:
+  pull_request:
+
+jobs:
+  harness-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - run: bash .harness/bin/bootstrap-tools.sh --github
+        env: { HARNESS_TOOLS: /home/runner/harness-tools, GITHUB_TOKEN: "${{ github.token }}" }
+      - run: node .harness/bin/slice.mjs guard --range "origin/${{ github.base_ref }}..HEAD"
+      - run: node .harness/bin/slice.mjs check --all

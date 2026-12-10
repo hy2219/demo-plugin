@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 640" width="680" height="640" role="img" aria-label="진입점과 요청 하나의 흐름" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans KR','Malgun Gothic',sans-serif">
+<title>진입점과 요청 하나의 흐름</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect x="150" y="40" width="250" height="56" rx="8" fill="#3b3486" stroke="#6f66c9"/><text x="275.0" y="64.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">harness-start</text><text x="275.0" y="83.0" text-anchor="middle" fill="#e6e6e6" font-size="12">빈 저장소, 기존 코드, 업데이트 모두 여기서</text>
+<rect x="460" y="40" width="180" height="56" rx="8" fill="#3b3486" stroke="#6f66c9"/><text x="550.0" y="64.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">harness-loop</text><text x="550.0" y="83.0" text-anchor="middle" fill="#e6e6e6" font-size="12">기능, 수정, 버그 요청</text>
+<line x1="400" y1="68" x2="458" y2="68" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="550" y1="96" x2="550" y2="138" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="460" y="140" width="180" height="56" rx="8" fill="#0b5345" stroke="#1e8e73"/><text x="550.0" y="164.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">1. 명세</text><text x="550.0" y="183.0" text-anchor="middle" fill="#e6e6e6" font-size="12">요청을 슬라이스로 나눔</text>
+<line x1="550" y1="196" x2="550" y2="238" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="460" y="240" width="180" height="56" rx="8" fill="#7a2e16" stroke="#b5522f"/><text x="550.0" y="264.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">2. 계획 승인</text><text x="550.0" y="283.0" text-anchor="middle" fill="#e6e6e6" font-size="12">요청자 승인 1/2</text>
+<line x1="550" y1="296" x2="550" y2="338" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="460" y="340" width="180" height="56" rx="8" fill="#0b5345" stroke="#1e8e73"/><text x="550.0" y="364.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">3. 빌드</text><text x="550.0" y="383.0" text-anchor="middle" fill="#e6e6e6" font-size="12">슬라이스별 파이프라인</text>
+<line x1="550" y1="396" x2="550" y2="438" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="460" y="440" width="180" height="56" rx="8" fill="#0b5345" stroke="#1e8e73"/><text x="550.0" y="464.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">4. 마무리</text><text x="550.0" y="483.0" text-anchor="middle" fill="#e6e6e6" font-size="12">증거 정리, PR 리뷰</text>
+<line x1="550" y1="496" x2="550" y2="538" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="460" y="540" width="180" height="56" rx="8" fill="#7a2e16" stroke="#b5522f"/><text x="550.0" y="564.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">PR 병합</text><text x="550.0" y="583.0" text-anchor="middle" fill="#e6e6e6" font-size="12">요청자 승인 2/2</text>
+<rect x="200" y="340" width="200" height="56" rx="8" fill="#7a2e16" stroke="#b5522f"/><text x="300.0" y="364.0" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">5. 사람에게 묻기</text><text x="300.0" y="383.0" text-anchor="middle" fill="#e6e6e6" font-size="12">막히면 질문, 답 받고 재개</text>
+<line x1="402" y1="368" x2="458" y2="368" stroke="#8b949e" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="40" y="548" width="14" height="14" rx="3" fill="#0b5345" stroke="#1e8e73"/><text x="64" y="560" fill="#8b949e" font-size="13">에이전트가 진행</text>
+<rect x="40" y="574" width="14" height="14" rx="3" fill="#7a2e16" stroke="#b5522f"/><text x="64" y="586" fill="#8b949e" font-size="13">사람이 결정</text>
+</svg>

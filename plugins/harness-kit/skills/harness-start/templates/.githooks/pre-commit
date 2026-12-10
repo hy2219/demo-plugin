@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec node .harness/bin/slice.mjs guard --staged

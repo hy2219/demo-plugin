@@ -1,0 +1,83 @@
+# harness-kit per-repository configuration. The plugin's skills and agents read this file instead of
+# hard-coding commands or paths, so the same plugin drives any repository built from a harness reference.
+version: 1
+plugin: harness-kit@0.0.1
+
+# Where agents look for few-shot examples. Always this reference codebase, never invented code.
+reference:
+  repo: "" # the reference codebase the requester chose at harness-start (owner/name), the few-shot source
+  ref: ""  # its release tag v<version> (its harness.manifest.yml → version)
+
+# The optional capabilities this repository uses (harness.manifest.yml → capabilities). `capabilities.mjs apply` writes the chosen ids
+# and merges each one's fragment, after the stack pack's, into this file, code-rules.json, .env.template and copilot-setup-steps.yml.
+# code-rules.mjs rejects an entry that belongs only to a capability not listed here.
+capabilities: []
+
+# The product, from the interview (harness-start §1). Skills read names and package roots here instead of guessing them.
+# The stack pack and each chosen capability add their own keys.
+product:
+  id: "" # short lowercase id: image, database and app names
+  roots: {} # package root directories
+
+language:
+  code: en # identifiers, code, and the agent, skill and instruction files (agents read them)
+  docs: ko # specs, plans, tasks and docs/; the keywords and ids the slice CLI reads stay as written
+  commits: ko # commit message text and the PR body; prefixes such as [no-story] and task ids stay as written
+  user: ko # questions and explanations to the requester
+  plain: false # true: questions to the requester and the canvas avoid technical terms (skill explain-plainly's table)
+
+commands:
+  up: just up # start local stand-ins for external systems (nothing to start until a capability adds one)
+  check: just lint # formatters, static checks, architecture rules
+  fast_check: just quick-check # format, lint, types and architecture, never unit tests (a cycle test is meant to fail at stage 2)
+  format: just format # apply every formatter; authors run it before recording a test or a green run
+  test: just test # every package's unit and integration tests, never e2e; each package adds its test-<package> recipe to `test`
+  accept: just accept # acceptance against the running app: e2e when chosen, otherwise the thinnest real-stack check (practice task-runner)
+  mutation: just mutation-changed # tests fail when the code is broken (switch: mutation.mode)
+  secrets: just secrets
+  demo: just demo # every service in the background for a person to try; prints how to open it (in a Codespace: the gh codespace ports forward command)
+  test_one: {} # one test per package: <package>: <command with {test}, or {file}: the path inside the package>, from the stack pack and the capabilities
+
+paths:
+  harness_source: [justfile] # files a [no-story] install or update commit may change without a slice (the commit hook lets them through); product code still needs one
+  specs: specs # spec-kit feature folders: specs/NNN-name/{spec,plan,tasks,brief}.md
+  architecture: docs/ARCHITECTURE.md
+  feature_map: docs/FEATURE_MAP.md
+  glossary: docs/GLOSSARY.md
+  domain: docs/DOMAIN.md # domain map (skill study): contexts, aggregates, invariants, flows, with evidence
+  open_questions: docs/OPEN_QUESTIONS.md
+  decisions: docs/DECISIONS.md
+  versions: docs/VERSIONS.md
+  ui: [] # UI source roots: a slice whose Touches fall under them records commands.web_scan at stage 10
+  presets: .harness/presets # the spec-kit preset, copied from the reference at install and update
+
+roles: # what each pipeline role changes. Files are never assigned by folder; a test file is whatever .harness/code-rules.json calls a test.
+  spec-aligner: specs, docs and the PR body
+  builder: tests, test-only support (fixtures, doubles, test setup, mocks, e2e support), placeholder signatures and everything else that builds and runs the product
+  reviewer: read only
+  nobody: harness files install writes from the plugin and the reference (AGENTS.md, .github/copilot-instructions.md, .github/instructions, .github/agents, .github/hooks, scripts/agent-hooks, .harness/bin, .harness/presets)
+
+# Changes here always stop the loop and ask a human first. The stack pack adds its build, dependency and external-configuration files.
+human_gates:
+  - ".github/workflows/**"
+  - ".harness/**"
+
+limits:
+  review_rounds: 2 # review rounds or handoffs of one artefact before asking a human
+  drift_restarts: 2 # drift review restarts from spec-aligner
+  cycle_files: 6 # production files one cycle should change; over it the slice CLI warns (advice only)
+  cycle_lines: 300 # production lines one cycle should change; over it the slice CLI warns (advice only)
+  tasks_per_ac: 2 # task IDs (cycles) per acceptance criterion; over it the slice CLI warns when alignment passes (advice only)
+  tasks_per_slice: 10 # task IDs (cycles) per slice; over it the slice CLI warns when alignment passes (advice only)
+
+parallel: # slices of one round run at the same time (slice parallel prints the rounds); slices that change the same file still run together and the later one merges it at stage 10
+  max: 3
+  shared: # files to regenerate after that merge rather than merge line by line; the stack pack adds its build and lock files
+    - ".github/workflows/**"
+
+mutation: # one switch for local runs, agents and CI (scripts/mutation.mjs); HARNESS_MUTATION=off overrides it for one run
+  mode: changed # off | changed (files changed since the base, once a slice after its tidy) | full (every package, against its floor)
+  threshold: 70 # minimum score (%) per package for the changed files
+
+companions: # optional plugins that this harness integrates with
+  understand_anything: Egonex-AI/Understand-Anything

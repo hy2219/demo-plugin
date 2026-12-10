@@ -1,0 +1,17 @@
+{
+  "name": "demo-plugin",
+  "owner": { "name": "demo-plugin maintainers" },
+  "metadata": {
+    "description": "harness-kit: a plugin-first agent harness that learns from a reference codebase you choose",
+    "version": "0.0.1"
+  },
+  "plugins": [
+    {
+      "name": "harness-kit",
+      "source": "./plugins/harness-kit",
+      "description": "Plugin-first harness: start or adopt from a reference repository you choose, enforced slice pipeline, mocks, UI catalog",
+      "version": "0.0.1",
+      "license": "MIT"
+    }
+  ]
+}
