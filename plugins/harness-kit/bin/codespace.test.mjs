@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { adoptScript, answer, buildOf, CodespaceError, demo, fetchScript, main, OUT_OF_TIME, promptOf, referenceOf, resume, run, runScript, runSeconds, start, startedAt, status, STATUS_SCRIPT, stop, syncScript, USAGE, wait, workspaceOf } from './codespace.mjs'
+import { adoptScript, answer, buildOf, CodespaceError, demo, fetchScript, main, OUT_OF_TIME, promptOf, referenceOf, resume, run, runScript, runSeconds, start, startedAt, status, STATUS_SCRIPT, STOP_SCRIPT, stop, syncScript, USAGE, wait, workspaceOf } from './codespace.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -396,12 +396,22 @@ describe('status, wait and stop', () => {
     assert.match(actual, /ended: with an open question/)
   })
 
-  it('stops the run by its process group', () => {
+  it('stops the run by its session', () => {
     const { bash, scripts } = recording()
 
 
     assert.equal(stop(workspace(), { bash }), 'the run is stopped')
-    assert.match(scripts[0], /kill -- "-\$\(cat \.scratch\/agent\.pid\)"/)
+    assert.match(scripts[0], /pkill -TERM -s "\$sid"/)
+  })
+
+  it('stops waiting on a stuck run and says to stop and resume it', () => {
+    const bash = () => ({ status: 0, stdout: 'run: stuck, no activity for 16m: stop, then resume\n', stderr: '' })
+
+
+    const actual = wait(workspace(), 1, { bash, env: ENV }, 1)
+
+
+    assert.match(actual, /\nstuck: stop, then resume continues the request; ask the requester nothing$/)
   })
 })
 
@@ -517,7 +527,7 @@ describe('status shows a handback only once the run has ended', () => {
   })
 
   it('gives the last lines instead of an earlier handback while the run is still going', { skip: process.platform !== 'linux' }, () => {
-    const agent = spawn('bash', ['-c', 'exec -a copilot sleep 30'])
+    const agent = spawn('setsid', ['bash', '-c', 'exec -a copilot sleep 30'])
     try {
       const actual = statusIn({ '.scratch/handback.md': 'Q-005 carry on?\n', '.scratch/agent.log': 'stage 4\n' }, agent.pid)
 
@@ -526,6 +536,59 @@ describe('status shows a handback only once the run has ended', () => {
       assert.doesNotMatch(actual, /handback:/)
     } finally {
       agent.kill()
+    }
+  })
+})
+
+describe('a run is everything in its session, the sub-agents and the processes timeout starts in their own group included', () => {
+  const sessionRun = () => spawn('setsid', ['bash', '-c', 'timeout 60 bash -c "exec -a copilot sleep 60"; true'])
+  const inSession = (sid) => spawnSync('ps', ['-o', 'stat=', '-s', String(sid)], { encoding: 'utf8' }).stdout.split('\n').filter((stat) => stat.trim() && !stat.trim().startsWith('Z'))
+  const settle = () => spawnSync('sleep', ['0.5'])
+  const scriptIn = (root, script) => spawnSync('bash', ['-c', script], { cwd: root, encoding: 'utf8', env: { ...process.env, HOME: root } })
+
+  it('counts a run as going while a process of its session lives on after the leader is gone', { skip: process.platform !== 'linux' }, () => {
+    const agent = sessionRun()
+    try {
+      settle()
+      const root = workspace({ '.scratch/agent.pid': String(agent.pid) })
+      process.kill(-agent.pid, 'SIGTERM')
+      settle()
+
+      const actual = scriptIn(root, STATUS_SCRIPT).stdout
+
+      assert.match(actual, /^run: going/)
+    } finally {
+      spawnSync('pkill', ['-KILL', '-s', String(agent.pid)])
+    }
+  })
+
+  it('stops every process of the session and forgets the run', { skip: process.platform !== 'linux' }, () => {
+    const agent = sessionRun()
+    settle()
+    const root = workspace({ '.scratch/agent.pid': String(agent.pid) })
+
+    const result = scriptIn(root, STOP_SCRIPT)
+
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(inSession(agent.pid), [])
+    assert.equal(existsSync(join(root, '.scratch', 'agent.pid')), false)
+  })
+
+  it('shows how long ago the run last acted, and calls it stuck after 15 minutes without any', { skip: process.platform !== 'linux' }, () => {
+    const agent = sessionRun()
+    try {
+      settle()
+      const root = workspace({ '.scratch/agent.pid': String(agent.pid), '.copilot/session-state/s1/events.jsonl': '{}\n' })
+      const events = join(root, '.copilot/session-state/s1/events.jsonl')
+      const active = scriptIn(root, STATUS_SCRIPT).stdout
+      spawnSync('touch', ['-d', '20 minutes ago', events])
+
+      const quiet = scriptIn(root, STATUS_SCRIPT).stdout
+
+      assert.match(active, /^run: going, last activity \d+s ago$/m)
+      assert.match(quiet, /^run: stuck, no activity for 20m: stop, then resume$/m)
+    } finally {
+      spawnSync('pkill', ['-KILL', '-s', String(agent.pid)])
     }
   })
 })

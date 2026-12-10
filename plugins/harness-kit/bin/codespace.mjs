@@ -56,8 +56,8 @@ Commands here:
   resume           continue the last request after a run that was cut off: a Codespace stops 12 hours after it starts, whatever runs in it,
                    so a run is stopped 20 minutes before that and none starts in the last 50; gh codespace stop -c <name> first, the next ssh starts it again
   wait [<minutes>] wait until the run ends (default 30), then print status
-  status           the run (going, or finished with its exit code), its last lines and the slice states; the canvas shows the same
-  stop             stop the run
+  status           the run (going with its last activity, stuck, or finished with its exit code), its last lines and the slice states; the canvas shows the same
+  stop             stop the run and everything it started
   demo             commands.demo unless the app already answers, then the forward command for the requester's machine
   state            the pipeline as JSON, for the canvas`
 
@@ -106,7 +106,11 @@ export const runSeconds = (started, now = Date.now()) => (started === null ? nul
 
 const restartWords = (env) => `gh codespace stop -c ${env.CODESPACE_NAME ?? '<name>'}, then the next ssh starts it again`
 
-const GOING = '[ -f .scratch/agent.pid ] && grep -qa copilot "/proc/$(cat .scratch/agent.pid)/cmdline" 2>/dev/null'
+const GOING = '[ -f .scratch/agent.pid ] && pgrep -s "$(cat .scratch/agent.pid)" -f copilot > /dev/null 2>&1'
+
+export const QUIET_SECONDS = 15 * 60
+
+const QUIET = 'quiet=$(f=$(ls -t "$HOME"/.copilot/session-state/*/events.jsonl 2>/dev/null | head -n 1); [ -n "$f" ] && echo $(( $(date +%s) - $(date -r "$f" +%s) )))'
 
 export const syncScript = (ref) =>
   [
@@ -283,7 +287,7 @@ export const resume = (root, { bash = bashIn(root), ...options } = {}) => {
   const { env = process.env } = options
   if (!existsSync(join(root, LAST_REQUEST))) throw new CodespaceError('no earlier run to continue: use run')
   const earlier = readFileSync(join(root, LAST_REQUEST), 'utf8').trim()
-  const words = `The run before this one was cut off part way: the Codespace stopped, as it does 12 hours after it starts. What it wrote and committed is still here. Read git status, git log and each slice's status first, keep the work that is done, push the commits that are not pushed, and ask again nothing that docs/OPEN_QUESTIONS.md already answers. Then continue this earlier request from where it stopped:\n\n${earlier}`
+  const words = `The run before this one was cut off part way: the Codespace stopped, as it does 12 hours after it starts, or the run was stopped. What it wrote and committed is still here. Read git status, git log and each slice's status first, keep the work that is done, push the commits that are not pushed, and ask again nothing that docs/OPEN_QUESTIONS.md already answers. Then continue this earlier request from where it stopped:\n\n${earlier}`
   launch(bash, promptOf(words, repoOf(env)), root, options)
   return `the run started where the earlier one was cut off; ${FOLLOW}`
 }
@@ -292,7 +296,7 @@ export const PR_ANSWER =
   '.author.login as $me | ([.comments[] | select(.body | test("^#+ *Q-[0-9]+")) | .createdAt] | last) as $asked | [.comments[] | select($asked != null and .author.login == $me and .createdAt > $asked and (.body | test("^#+ *Q-[0-9]+") | not))] | last | .body // empty'
 
 export const STATUS_SCRIPT = [
-  `if ${GOING}; then echo "run: going"; elif [ -f .scratch/agent.exit ]; then echo "run: finished, exit $(cat .scratch/agent.exit)"; elif [ -f .scratch/agent.pid ]; then echo "run: cut off (the Codespace stopped while it ran)"; else echo "run: none"; fi`,
+  `if ${GOING}; then ${QUIET}; if [ -z "$quiet" ]; then echo "run: going"; elif [ "$quiet" -gt ${QUIET_SECONDS} ]; then echo "run: stuck, no activity for $((quiet / 60))m: stop, then resume"; else echo "run: going, last activity \${quiet}s ago"; fi; elif [ -f .scratch/agent.exit ]; then echo "run: finished, exit $(cat .scratch/agent.exit)"; elif [ -f .scratch/agent.pid ]; then echo "run: cut off (the Codespace stopped while it ran)"; else echo "run: none"; fi`,
   `if ! { ${GOING}; } && [ -f .scratch/handback.md ]; then echo "handback:"; cat .scratch/handback.md; else tail -n 3 .scratch/agent.log 2>/dev/null | cut -c1-160; fi`,
   `if ! { ${GOING}; } && grep -qE 'Q-[0-9]+' .scratch/handback.md 2>/dev/null; then answer="$(gh pr view --json author,comments --jq ${quote(PR_ANSWER)} 2>/dev/null)"; [ -z "$answer" ] || printf 'answered on the pull request:\n%s\n' "$answer"; fi; true`,
   `${TOOLS}; [ -f .harness/bin/slice.mjs ] && for dir in specs/*/; do [ -f "$dir.slice-state.json" ] && node .harness/bin/slice.mjs status "\${dir%/}" | head -n 1; done; true`,
@@ -305,15 +309,26 @@ const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 
 export const wait = (root, minutes = 30, options = {}, pause = 30_000) => {
   const until = Date.now() + Number(minutes) * 60_000
   let text = status(root, options)
-  while (/^run: going$/m.test(text) && Date.now() < until) {
+  while (/^run: going/m.test(text) && Date.now() < until) {
     sleep(pause)
     text = status(root, options)
   }
-  return `${text}\n${/^run: going$/m.test(text) ? 'still going: tell the requester only the run line and each slice line above, then wait again without ending the turn' : /^run: (cut off|finished, exit 124$)/m.test(text) ? 'cut off: restart the Codespace when the handback above says so, then resume continues the request; ask the requester nothing' : 'ended: with an open question, ask the requester the handback above with your ask-the-user tool when you have one and send their answer (answer), or the one they left on the pull request when it is shown above; with none, start its Branch: and run its Next:. No handback: the last lines and gh pr view'}`
+  return `${text}\n${/^run: going/m.test(text) ? 'still going: tell the requester only the run line and each slice line above, then wait again without ending the turn' : /^run: stuck/m.test(text) ? 'stuck: stop, then resume continues the request; ask the requester nothing' : /^run: (cut off|finished, exit 124$)/m.test(text) ? 'cut off: restart the Codespace when the handback above says so, then resume continues the request; ask the requester nothing' : 'ended: with an open question, ask the requester the handback above with your ask-the-user tool when you have one and send their answer (answer), or the one they left on the pull request when it is shown above; with none, start its Branch: and run its Next:. No handback: the last lines and gh pr view'}`
 }
 
+export const STOP_SCRIPT =
+  [
+    `if ${GOING}; then`,
+    '  sid="$(cat .scratch/agent.pid)"; alive() { ps -o stat= -s "$sid" | grep -qv "^Z"; }; pkill -TERM -s "$sid"',
+    '  for _ in 1 2 3 4 5 6 7 8 9 10; do alive || break; sleep 1; done',
+    '  if alive; then pkill -KILL -s "$sid"; sleep 1; fi',
+    '  if alive; then echo "the run did not stop: processes of session $sid are still there" >&2; exit 5; fi',
+    'fi',
+    'rm -f .scratch/agent.pid',
+  ].join('\n')
+
 export const stop = (root, { bash = bashIn(root) } = {}) => {
-  must(bash(`if ${GOING}; then kill -- "-$(cat .scratch/agent.pid)"; fi; rm -f .scratch/agent.pid; true`), 'stopping the run')
+  must(bash(STOP_SCRIPT), 'stopping the run')
   return 'the run is stopped'
 }
 

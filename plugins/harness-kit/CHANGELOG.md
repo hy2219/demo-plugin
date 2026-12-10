@@ -2,6 +2,14 @@
 
 Every release lists **Migration** steps for repositories that already use the plugin (skill `harness-start`, Update).
 
+## 0.0.3 (2026-12-10)
+- **A run is everything in its session.** `stop` ends every process the run started, so no agent lives on after it, and `run`, `answer` and `resume` refuse while any of them is still there.
+- **`status` shows the run's last activity**, sub-agents included (`run: going, last activity <n>s ago`), and calls a run stuck only after 15 minutes without any; `wait` keeps waiting while it is going.
+
+### Migration
+1. Update the harness (skill `harness-start`, Update) and set `plugin: harness-kit@0.0.3`.
+2. Nothing else.
+
 ## 0.0.2 (2026-12-10)
 - **A session outside the Codespace always starts with `plugin.sh`**, which signs the requester in for Codespaces and says the session only relays.
 - **The relay waits for a Codespace run until it ends**, so a question it stops on is asked at once.
